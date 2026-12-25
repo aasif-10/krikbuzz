@@ -2,6 +2,47 @@
 
 Real-time cricket match centre featuring a continuously running PostgreSQL-backed match simulator, native WebSockets (`/ws`) with race-condition-free reconnect replay, server-enforced over predictions and live leaderboard, Redis Pub/Sub multi-instance fan-out, rate-limited AI-moderated fan chat, asynchronous AI ball commentary, and a database-grounded **Ask the Match** assistant.
 
+- **Live Frontend (Vercel):** https://krikbuzz-orcin.vercel.app
+- **Live Backend (Render):** https://krikbuzz-live-backend-yejj.onrender.com
+- **Health Check:** https://krikbuzz-live-backend-yejj.onrender.com/api/health
+- **WebSocket:** `wss://krikbuzz-live-backend-yejj.onrender.com/ws?matchId=demo&since=0`
+- **Architecture Deep Dive:** [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Walkthrough Notes:** [docs/walkthrough.md](docs/walkthrough.md)
+
+---
+
+## Test Logins & Access
+
+- **Public (no login required):** Live scoreboard, ball-by-ball feed, scorecard, WebSocket `/ws`, `GET /api/matches/:id/balls`, leaderboard, chat history, and **Ask the Match** (`POST /api/matches/:id/ask`).
+- **Fan account (predictions + sending chat):** Instant signup via `/signup` or `POST /api/auth/signup` (no email verification required; always assigned `role: "fan"`).
+- **Admin account (`/simulate`):** Seeded via `ADMIN_EMAIL` / `ADMIN_PASSWORD` environment variables (default local email `admin@krikbuzz.live`). Production admin password is intentionally **not** committed to this public repository.
+
+---
+
+## Feature Status
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Live scoreboard & continuous `demo` simulator (3s/ball) | Live & Verified | Monotonic `last_seq` carried across innings and cycles (PG `FOR UPDATE` + advisory lock) |
+| Native WebSocket `/ws?matchId=...&since=...` + replay | Live & Verified | Race-free register-and-buffer replay; 50-client local load test max `57.72ms` |
+| Auth (signup/login/JWT/bcrypt) & RBAC (`fan` / `admin`) | Live & Verified | Forced `fan` on public signup; server-side `admin` guard on `/simulate` |
+| Over predictions, atomic locking, scoring & leaderboard | Live & Verified | `10` exact / `3` adjacent / `0` miss; unique DB constraint + `over_locks` |
+| Rate-limited, AI-moderated chat (`5 / 10s`, `422` / `503`) | Live & Verified | Atomic Redis Lua sliding window; strict `503` if LLM unavailable |
+| Asynchronous AI ball commentary & innings highlights | Live (provider-quota dependent) | Non-blocking worker with HTTP `429` circuit-breaker + Gemini/Groq fallback |
+| Grounded **Ask the Match** AI | Live & Verified | Predefined Prisma queries + numeric validator + explicit refusal for trivia |
+| Redis Pub/Sub multi-instance fan-out | Live & Verified | Verified against local Redis 7 and deployed on Upstash Redis TLS |
+| Minimal monochrome mobile-first UI | Live & Verified | Pure black & white responsive dashboard on Vercel |
+
+---
+
+## AI Usage Log
+
+- **Development assistance:** Built with AI-assisted coding/review (scaffolding boilerplate, drafting test cases, reviewing concurrency edge cases, and iterating on UI styling). All architecture decisions, API contracts, database constraints, tests, and deployment configurations were inspected, executed, and verified directly against real PostgreSQL, Redis, Groq, Gemini, Render, and Vercel environments.
+- **Runtime AI features:**
+  - **Ball commentary:** Asynchronous LLM calls (`gemini-3.8-flash` primary / `openai/gpt-oss-20b` via Groq supported via `FallbackAiProvider`).
+  - **Chat moderation:** Deterministic severe-abuse pre-filter + LLM JSON classifier (`allowed`, `reason`).
+  - **Ask the Match:** Deterministic intent routing + PostgreSQL queries first; LLM only phrases pre-retrieved facts JSON with numeric validation.
+
 ---
 
 ## Features
