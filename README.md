@@ -194,11 +194,13 @@ When `SIMULATOR_AUTOSTART=true` (default), the backend ensures the `demo` match 
 | `OVERS_PER_INNINGS` | Backend | `20` | Overs per innings before switching/restarting cycle |
 | `AI_PROVIDER` | Backend | `gemini` | `gemini`, `groq`, or `none` |
 | `GEMINI_API_KEY` | Backend | `""` | Google Gemini API key |
-| `GEMINI_MODEL` | Backend | `gemini-2.0-flash` | Gemini model ID |
+| `GEMINI_MODEL` | Backend | `gemini-3.8-flash` | Gemini model ID |
 | `GROQ_API_KEY` | Backend | `""` | Groq API key |
 | `GROQ_MODEL` | Backend | `openai/gpt-oss-20b` | Groq model ID |
 | `AI_TIMEOUT_MS` | Backend | `8000` | Hard timeout per LLM request |
-| `AI_COMMENTARY_MAX_RETRIES` | Backend | `3` | Retry count with exponential backoff |
+| `AI_COMMENTARY_MAX_RETRIES` | Backend | `3` | Retry count with exponential backoff (never retries HTTP 429 or 4xx) |
+| `AI_COMMENTARY_ONLY_WHEN_VIEWERS` | Backend | `false` | Optional guard to skip LLM commentary when 0 WS viewers are connected |
+| `AI_RATE_LIMIT_COOLDOWN_MS` | Backend | `60000` | Circuit-breaker cooldown after HTTP 429 quota/rate-limit response |
 | `VITE_API_URL` | Frontend | `http://localhost:4000` | Backend HTTP base URL |
 | `VITE_WS_URL` | Frontend | `ws://localhost:4000/ws` | Backend native WebSocket URL |
 

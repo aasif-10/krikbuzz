@@ -23,9 +23,12 @@ export interface AiProvider {
 }
 
 export class AiUnavailableError extends Error {
-  constructor(message: string) {
+  public readonly statusCode?: number;
+
+  constructor(message: string, statusCode?: number) {
     super(message);
     this.name = 'AiUnavailableError';
+    this.statusCode = statusCode;
   }
 }
 
@@ -103,7 +106,8 @@ export class GeminiProvider implements AiProvider {
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
       throw new AiUnavailableError(
-        `Gemini API returned HTTP ${res.status}: ${errText.slice(0, 200)}`
+        `Gemini API returned HTTP ${res.status}: ${errText.slice(0, 200)}`,
+        res.status
       );
     }
 
@@ -174,7 +178,8 @@ export class GroqProvider implements AiProvider {
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
       throw new AiUnavailableError(
-        `Groq API returned HTTP ${res.status}: ${errText.slice(0, 200)}`
+        `Groq API returned HTTP ${res.status}: ${errText.slice(0, 200)}`,
+        res.status
       );
     }
 
@@ -188,6 +193,38 @@ export class GroqProvider implements AiProvider {
     }
 
     return { text, provider: this.name, model: this.model };
+  }
+}
+
+export class FallbackAiProvider implements AiProvider {
+  readonly name: string;
+  readonly model: string;
+  private readonly primary: AiProvider;
+  private readonly secondary: AiProvider;
+
+  constructor(primary: AiProvider, secondary: AiProvider) {
+    this.primary = primary;
+    this.secondary = secondary;
+    this.name = `${primary.name}+${secondary.name}`;
+    this.model = `${primary.model}|${secondary.model}`;
+  }
+
+  get isConfigured(): boolean {
+    return this.primary.isConfigured || this.secondary.isConfigured;
+  }
+
+  async complete(request: AiCompletionRequest): Promise<AiCompletionResult> {
+    if (!this.primary.isConfigured) {
+      return this.secondary.complete(request);
+    }
+    try {
+      return await this.primary.complete(request);
+    } catch (primaryErr) {
+      if (this.secondary.isConfigured) {
+        return this.secondary.complete(request);
+      }
+      throw primaryErr;
+    }
   }
 }
 
@@ -206,23 +243,24 @@ export class UnconfiguredAiProvider implements AiProvider {
 let activeProvider: AiProvider | null = null;
 
 export function createAiProviderFromEnv(): AiProvider {
+  const gemini = env.GEMINI_API_KEY.trim()
+    ? new GeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL)
+    : null;
+  const groq = env.GROQ_API_KEY.trim()
+    ? new GroqProvider(env.GROQ_API_KEY, env.GROQ_MODEL)
+    : null;
+
   if (env.AI_PROVIDER === 'gemini') {
-    if (env.GEMINI_API_KEY.trim()) {
-      return new GeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL);
-    }
-    if (env.GROQ_API_KEY.trim()) {
-      return new GroqProvider(env.GROQ_API_KEY, env.GROQ_MODEL);
-    }
+    if (gemini && groq) return new FallbackAiProvider(gemini, groq);
+    if (gemini) return gemini;
+    if (groq) return groq;
     return new UnconfiguredAiProvider();
   }
 
   if (env.AI_PROVIDER === 'groq') {
-    if (env.GROQ_API_KEY.trim()) {
-      return new GroqProvider(env.GROQ_API_KEY, env.GROQ_MODEL);
-    }
-    if (env.GEMINI_API_KEY.trim()) {
-      return new GeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL);
-    }
+    if (groq && gemini) return new FallbackAiProvider(groq, gemini);
+    if (groq) return groq;
+    if (gemini) return gemini;
     return new UnconfiguredAiProvider();
   }
 

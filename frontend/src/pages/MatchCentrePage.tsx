@@ -1,15 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Activity,
-  Bot,
-  ClipboardList,
-  MessageSquare,
-  RefreshCw,
-  Target,
-  Trophy,
-  AlertCircle,
-} from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { AskMatchPanel } from '../components/AskMatchPanel';
 import { BallFeed } from '../components/BallFeed';
 import { ChatPanel } from '../components/ChatPanel';
@@ -47,7 +38,6 @@ export function MatchCentrePage() {
   const [feedTab, setFeedTab] = useState<FeedTab>('commentary');
   const [sideTab, setSideTab] = useState<SideTab>('predict');
 
-  // Live reactive state hydrated from PostgreSQL REST API and updated in real time via WS
   const [liveState, setLiveState] = useState<MatchStateSnapshot | null>(null);
   const [matchStatus, setMatchStatus] = useState<'live' | 'paused' | 'completed'>('live');
   const [balls, setBalls] = useState<BallRecord[]>([]);
@@ -90,7 +80,6 @@ export function MatchCentrePage() {
     staleTime: 5_000,
   });
 
-  // Reset local buffers when switching matches
   useEffect(() => {
     setLiveState(null);
     setBalls([]);
@@ -101,7 +90,6 @@ export function MatchCentrePage() {
     setHydratedSeq(0);
   }, [matchId]);
 
-  // Hydrate state from match detail REST snapshot
   useEffect(() => {
     const data = detailQuery.data;
     if (!data) return;
@@ -125,8 +113,10 @@ export function MatchCentrePage() {
         for (const b of prev) bySeq.set(b.seq, b);
         for (const b of data.recent_balls) {
           const existing = bySeq.get(b.seq);
-          // Prefer whichever record already has commentary generated
-          if (!existing || (existing.commentary_status === 'pending' && b.commentary_status !== 'pending')) {
+          if (
+            !existing ||
+            (existing.commentary_status === 'pending' && b.commentary_status !== 'pending')
+          ) {
             bySeq.set(b.seq, b);
           }
         }
@@ -172,7 +162,6 @@ export function MatchCentrePage() {
         return [...prev, ball].sort((a, b) => a.seq - b.seq).slice(-150);
       });
 
-      // Immediately update scoreboard from WebSocket payload (zero REST delay)
       setLiveState((prev) => {
         const nextLegal = ball.score_legal_balls;
         return {
@@ -208,7 +197,6 @@ export function MatchCentrePage() {
         };
       });
 
-      // Immediately lock this over locally so PredictionPanel updates instantaneously
       setOverLocks((prev) => {
         const exists = prev.some(
           (l) => l.cycle === ball.cycle && l.innings === ball.innings && l.over === ball.over
@@ -228,7 +216,6 @@ export function MatchCentrePage() {
         ];
       });
 
-      // Quietly refresh backend-authoritative batting/bowling scorecard
       scheduleScorecardRefresh();
     },
     [scheduleScorecardRefresh]
@@ -309,7 +296,6 @@ export function MatchCentrePage() {
     ]
   );
 
-  // Start WebSocket only after initial match hydration completes so we pass accurate `since`
   const ws = useMatchSocket(
     matchId,
     Boolean(detailQuery.data),
@@ -336,15 +322,15 @@ export function MatchCentrePage() {
     );
   }, [activeState, balls]);
 
-  const sideTabs: Array<{ id: SideTab; label: string; icon: typeof Target }> = [
-    { id: 'predict', label: 'Predict', icon: Target },
-    { id: 'leaderboard', label: 'Ranks', icon: Trophy },
-    { id: 'chat', label: 'Chat', icon: MessageSquare },
-    { id: 'ask', label: 'Ask AI', icon: Bot },
+  const sideTabs: Array<{ id: SideTab; label: string }> = [
+    { id: 'predict', label: 'Predict' },
+    { id: 'leaderboard', label: 'Ranks' },
+    { id: 'chat', label: 'Chat' },
+    { id: 'ask', label: 'Ask' },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col bg-black text-white">
       <Header
         matches={matchesQuery.data?.matches ?? []}
         activeMatchId={matchId}
@@ -362,36 +348,30 @@ export function MatchCentrePage() {
         isSimPending={simMutation.isPending}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 sm:py-6">
-        {/* Error state if backend is unreachable */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-6">
         {detailQuery.isError && (
           <div
             role="alert"
-            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200"
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-600 bg-neutral-950 p-4 text-xs text-neutral-200"
           >
-            <div className="flex items-center gap-2.5">
-              <AlertCircle className="h-5 w-5 shrink-0 text-rose-400" aria-hidden="true" />
-              <span>
-                Unable to load live match data from the backend API. Ensure PostgreSQL and the
-                backend server are running.
-              </span>
-            </div>
+            <span>
+              Unable to load live match data from the backend API.
+            </span>
             <button
               type="button"
               onClick={() => void detailQuery.refetch()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500/30"
+              className="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-black hover:bg-neutral-200"
             >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <RefreshCw className="h-3 w-3" aria-hidden="true" />
               Retry
             </button>
           </div>
         )}
 
-        {/* Loading skeleton for hero scoreboard */}
         {detailQuery.isLoading && !activeState ? (
-          <div className="mb-6 h-56 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/60" />
+          <div className="mb-5 h-56 animate-pulse rounded-lg border border-neutral-900 bg-neutral-950" />
         ) : matchDetail && activeState ? (
-          <div className="mb-6">
+          <div className="mb-5">
             <ScoreboardHero
               title={matchDetail.title}
               venue={matchDetail.venue}
@@ -406,52 +386,49 @@ export function MatchCentrePage() {
           </div>
         ) : null}
 
-        {/* Main Responsive Grid */}
         <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
-          {/* Left / Primary: Ball-by-Ball Commentary & Scorecard */}
-          <section className="overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0e141f]/90 shadow-xl lg:col-span-7 xl:col-span-8">
+          {/* Primary Feed / Scorecard */}
+          <section className="overflow-hidden rounded-lg border border-neutral-800 bg-[#0a0a0a] lg:col-span-7 xl:col-span-8">
             <div
               role="tablist"
               aria-label="Match centre primary views"
-              className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950/50 px-2 pt-2"
+              className="flex items-center justify-between border-b border-neutral-800 px-4"
             >
-              <div className="flex gap-1">
+              <div className="flex gap-5">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={feedTab === 'commentary'}
                   onClick={() => setFeedTab('commentary')}
-                  className={`flex items-center gap-1.5 rounded-t-xl border-b-2 px-4 py-2.5 text-xs font-semibold transition sm:text-sm ${
+                  className={`border-b-2 py-3 text-xs font-medium tracking-wide transition ${
                     feedTab === 'commentary'
-                      ? 'border-emerald-400 bg-slate-900/80 text-white'
-                      : 'border-transparent text-slate-400 hover:text-slate-200'
+                      ? 'border-white text-white'
+                      : 'border-transparent text-neutral-500 hover:text-neutral-200'
                   }`}
                 >
-                  <Activity className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-                  Live Commentary
+                  Ball-by-ball
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={feedTab === 'scorecard'}
                   onClick={() => setFeedTab('scorecard')}
-                  className={`flex items-center gap-1.5 rounded-t-xl border-b-2 px-4 py-2.5 text-xs font-semibold transition sm:text-sm ${
+                  className={`border-b-2 py-3 text-xs font-medium tracking-wide transition ${
                     feedTab === 'scorecard'
-                      ? 'border-emerald-400 bg-slate-900/80 text-white'
-                      : 'border-transparent text-slate-400 hover:text-slate-200'
+                      ? 'border-white text-white'
+                      : 'border-transparent text-neutral-500 hover:text-neutral-200'
                   }`}
                 >
-                  <ClipboardList className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
                   Scorecard
                 </button>
               </div>
-              <span className="hidden pr-3 text-[11px] font-mono text-slate-500 tabular-nums sm:inline">
-                {balls.length} ball{balls.length === 1 ? '' : 's'} loaded
+              <span className="hidden font-mono text-[10px] tabular-nums text-neutral-600 sm:inline">
+                {balls.length} balls
               </span>
             </div>
 
             {feedTab === 'commentary' ? (
-              <div className="max-h-[620px] overflow-y-auto">
+              <div className="max-h-[640px] overflow-y-auto">
                 <BallFeed balls={balls} isLoading={detailQuery.isLoading && balls.length === 0} />
               </div>
             ) : matchDetail && activeState ? (
@@ -464,20 +441,20 @@ export function MatchCentrePage() {
                 inningsSummaries={inningsSummaries}
               />
             ) : (
-              <div className="p-8 text-center text-xs text-slate-500">
+              <div className="p-8 text-center text-xs text-neutral-500">
                 Scorecard unavailable until match loads.
               </div>
             )}
           </section>
 
-          {/* Right / Interactive Companion Panel: Predict, Leaderboard, Chat, Ask AI */}
-          <aside className="overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0e141f]/90 shadow-xl lg:sticky lg:top-20 lg:col-span-5 xl:col-span-4">
+          {/* Side Companion Panel */}
+          <aside className="overflow-hidden rounded-lg border border-neutral-800 bg-[#0a0a0a] lg:sticky lg:top-20 lg:col-span-5 xl:col-span-4">
             <div
               role="tablist"
               aria-label="Interactive match tools"
-              className="grid grid-cols-4 border-b border-slate-800/80 bg-slate-950/60"
+              className="grid grid-cols-4 border-b border-neutral-800"
             >
-              {sideTabs.map(({ id, label, icon: Icon }) => {
+              {sideTabs.map(({ id, label }) => {
                 const active = sideTab === id;
                 return (
                   <button
@@ -486,14 +463,13 @@ export function MatchCentrePage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSideTab(id)}
-                    className={`flex flex-col items-center justify-center gap-1 border-b-2 py-2.5 text-[11px] font-semibold transition sm:flex-row sm:gap-1.5 ${
+                    className={`border-b-2 py-3 text-xs font-medium transition ${
                       active
-                        ? 'border-emerald-400 bg-slate-900/80 text-white'
-                        : 'border-transparent text-slate-400 hover:text-slate-200'
+                        ? 'border-white text-white'
+                        : 'border-transparent text-neutral-500 hover:text-neutral-200'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{label}</span>
+                    {label}
                   </button>
                 );
               })}
@@ -515,9 +491,7 @@ export function MatchCentrePage() {
                   }
                 />
               ) : (
-                <div className="p-6 text-center text-xs text-slate-500">
-                  Loading prediction window…
-                </div>
+                <div className="p-6 text-center text-xs text-neutral-500">Loading…</div>
               ))}
 
             {sideTab === 'leaderboard' && (
@@ -542,9 +516,8 @@ export function MatchCentrePage() {
         </div>
       </main>
 
-      <footer className="mt-8 border-t border-slate-900 py-4 text-center text-[11px] text-slate-500">
-        Krikbuzz Live · PostgreSQL source of truth · Native WebSocket replay at{' '}
-        <code className="rounded bg-slate-900 px-1.5 py-0.5 text-slate-400">/ws</code>
+      <footer className="mt-10 border-t border-neutral-900 py-5 text-center font-mono text-[10px] text-neutral-600">
+        Krikbuzz Live · PostgreSQL · WebSocket /ws
       </footer>
     </div>
   );

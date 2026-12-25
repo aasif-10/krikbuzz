@@ -43,7 +43,7 @@ export async function generateBallCommentary(
 
   const result = await provider.complete({
     systemPrompt:
-      'You are a crisp, energetic live cricket TV commentator. Write EXACTLY one short sentence (max 22 words) describing ONLY the provided delivery JSON. Never invent fielding positions not implied or add outside match facts. No quotes or hashtags.',
+      'You are a crisp, natural live cricket commentator. Write EXACTLY one short sentence (max 20 words) describing ONLY the provided delivery JSON. Avoid robotic phrases like "legal delivery", "no runs or extras", or "13.3rd ball". Never invent outside match facts. No quotes or hashtags.',
     userPrompt: `Describe this delivery: ${JSON.stringify(deliveryContext)}`,
     temperature: 0.6,
     maxTokens: 70,

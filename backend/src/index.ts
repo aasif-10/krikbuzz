@@ -9,6 +9,7 @@ import { getAiProvider } from './services/ai/provider';
 import { simulatorManager } from './simulator/manager';
 import { MatchWebSocketServer } from './websocket/server';
 import { ensureSeedData } from './services/seedService';
+import { commentaryWorker } from './workers/commentaryWorker';
 
 async function bootstrap(): Promise<void> {
   // 1. Ensure admin user and continuous demo match exist in PostgreSQL.
@@ -40,6 +41,7 @@ async function bootstrap(): Promise<void> {
   const app = createApp();
   const httpServer = http.createServer(app);
   const wsServer = new MatchWebSocketServer(httpServer);
+  commentaryWorker.setViewerCheck((matchId) => wsServer.getConnectedCount(matchId) > 0);
 
   await new Promise<void>((resolve) => {
     httpServer.listen(env.PORT, '0.0.0.0', () => resolve());

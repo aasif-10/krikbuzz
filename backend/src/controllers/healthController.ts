@@ -32,5 +32,6 @@ export async function getHealthDetails(_req: Request, res: Response): Promise<vo
     },
     simulatorsActiveLocally: simulatorManager.getActiveMatchIds(),
     commentaryQueueDepth: commentaryWorker.getQueueDepth(),
+    commentaryCoolingDown: commentaryWorker.isInCooldown(),
   });
 }

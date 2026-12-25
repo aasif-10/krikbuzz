@@ -7,6 +7,7 @@ import { generateBallCommentary } from '../../src/services/ai/commentaryService'
 import { moderateChatMessage } from '../../src/services/ai/moderationService';
 import {
   AiUnavailableError,
+  FallbackAiProvider,
   UnconfiguredAiProvider,
   type AiProvider,
 } from '../../src/services/ai/provider';
@@ -117,5 +118,19 @@ describe('AI services unit tests', () => {
       provider
     );
     expect(line).toBe('Aarav cracks a gorgeous four through the covers!');
+  });
+
+  it('falls back to secondary AI provider when primary returns HTTP 429', async () => {
+    const primary = createMockProvider(async () => {
+      throw new AiUnavailableError('quota exceeded', 429);
+    });
+    const secondary = createMockProvider(async () => 'Fallback commentary line.');
+    const combined = new FallbackAiProvider(primary, secondary);
+
+    const res = await combined.complete({
+      systemPrompt: 'sys',
+      userPrompt: 'usr',
+    });
+    expect(res.text).toBe('Fallback commentary line.');
   });
 });

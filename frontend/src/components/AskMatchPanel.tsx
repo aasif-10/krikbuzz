@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bot, Send, Sparkles } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { ApiError, api } from '../services/api';
 
 const QUICK_QUESTIONS = [
@@ -62,26 +62,19 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
 
   return (
     <div className="flex h-[460px] flex-col">
-      <div className="flex items-center justify-between border-b border-slate-800/80 px-4 py-2.5 text-[11px]">
-        <span className="flex items-center gap-1.5 font-medium text-slate-200">
-          <Bot className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-          Ask the Match AI
-        </span>
-        <span className="text-slate-500">DB-grounded · Zero guesses</span>
+      <div className="flex items-center justify-between border-b border-neutral-800 px-4 py-2.5 text-[11px]">
+        <span className="font-semibold uppercase tracking-wider text-white">Ask</span>
+        <span className="font-mono text-[10px] text-neutral-500">db-grounded</span>
       </div>
 
-      {/* Conversation Area */}
+      {/* Conversation */}
       <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
         {turns.length === 0 ? (
-          <div className="space-y-3 py-4">
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs text-slate-300">
-              <div className="mb-1 flex items-center gap-1.5 font-semibold text-emerald-300">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Ask anything about live match stats
-              </div>
-              <p className="text-[11px] leading-relaxed text-slate-400">
-                Every answer is grounded strictly in PostgreSQL match records. Unsupported or
-                external trivia questions are explicitly refused.
+          <div className="space-y-4 py-4">
+            <div className="text-xs leading-relaxed text-neutral-400">
+              <p className="font-medium text-white">Query live match records</p>
+              <p className="mt-1 text-[11px] text-neutral-500">
+                Answers come strictly from PostgreSQL. Out-of-scope trivia is refused.
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -90,7 +83,7 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
                   key={q}
                   type="button"
                   onClick={() => void ask(q)}
-                  className="rounded-full border border-slate-700/80 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-200"
+                  className="rounded-md border border-neutral-800 bg-black px-2.5 py-1.5 text-[11px] text-neutral-300 transition hover:border-white hover:text-white"
                 >
                   {q}
                 </button>
@@ -100,42 +93,42 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
         ) : (
           turns.map((turn) => (
             <div key={turn.id} className="space-y-1.5 text-xs">
-              <div className="ml-6 rounded-xl rounded-tr-sm border border-slate-700/70 bg-slate-800/80 px-3 py-2 text-slate-100">
+              <div className="ml-6 rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-white">
                 {turn.question}
               </div>
               <div
-                className={`mr-4 rounded-xl rounded-tl-sm border px-3 py-2 ${
+                className={`mr-4 rounded-md border px-3 py-2 ${
                   turn.refused
-                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-200'
-                    : 'border-emerald-500/25 bg-emerald-500/10 text-slate-100'
+                    ? 'border-neutral-700 border-dashed bg-black text-neutral-400'
+                    : 'border-neutral-800 bg-black text-neutral-200'
                 }`}
               >
                 <p className="leading-relaxed">{turn.answer}</p>
                 {turn.provider && (
-                  <p className="mt-1 text-[9px] uppercase tracking-wider text-slate-500">
-                    source: {turn.provider}
+                  <p className="mt-1.5 font-mono text-[9px] uppercase tracking-wider text-neutral-600">
+                    {turn.provider}
                   </p>
                 )}
               </div>
             </div>
           ))
         )}
-        {loading && (
-          <div className="mr-8 h-10 animate-pulse rounded-xl bg-slate-900/70" />
-        )}
+        {loading && <div className="mr-8 h-10 animate-pulse rounded bg-neutral-950" />}
       </div>
 
       {error && (
         <div
           role="alert"
-          className="mx-3 mb-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] text-rose-200"
+          className="mx-3 mb-2 rounded-md border border-neutral-600 bg-neutral-950 px-2.5 py-1.5 text-[11px] text-white"
         >
           {error}
         </div>
       )}
 
-      {/* Input */}
-      <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-slate-800/80 p-3">
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-2 border-t border-neutral-800 p-3"
+      >
         <label htmlFor="ask-input" className="sr-only">
           Ask a question about the match
         </label>
@@ -146,15 +139,15 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
           onChange={(e) => setQuestion(e.target.value)}
           maxLength={300}
           placeholder="Who is the top scorer?"
-          className="flex-1 rounded-xl border border-slate-700/80 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+          className="flex-1 rounded-md border border-neutral-800 bg-black px-3 py-2 text-xs text-white placeholder-neutral-600 focus:border-white focus:outline-none"
         />
         <button
           type="submit"
           disabled={!question.trim() || loading}
           aria-label="Ask the Match"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-slate-950 transition hover:bg-emerald-400 disabled:opacity-40"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-black transition hover:bg-neutral-200 disabled:opacity-30"
         >
-          <Send className="h-4 w-4" aria-hidden="true" />
+          <ArrowUp className="h-4 w-4" aria-hidden="true" />
         </button>
       </form>
     </div>

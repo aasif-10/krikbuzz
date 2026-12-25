@@ -34,9 +34,14 @@ const envSchema = z.object({
   AI_COMMENTARY_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(3),
   AI_COMMENTARY_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(2),
   GEMINI_API_KEY: z.string().optional().default(''),
-  GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
+  GEMINI_MODEL: z.string().default('gemini-3.8-flash'),
   GROQ_API_KEY: z.string().optional().default(''),
   GROQ_MODEL: z.string().default('openai/gpt-oss-20b'),
+  AI_COMMENTARY_ONLY_WHEN_VIEWERS: z
+    .string()
+    .default('false')
+    .transform((v) => v.toLowerCase() === 'true' || v === '1'),
+  AI_RATE_LIMIT_COOLDOWN_MS: z.coerce.number().int().min(5000).max(600000).default(60000),
   MODERATION_FAILURE_MODE: z.enum(['strict']).default('strict'),
 });
 

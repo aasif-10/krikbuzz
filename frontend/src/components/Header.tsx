@@ -1,14 +1,5 @@
 import { Link } from 'react-router-dom';
-import {
-  LogOut,
-  Pause,
-  Play,
-  Radio,
-  RefreshCw,
-  ShieldCheck,
-  Wifi,
-  WifiOff,
-} from 'lucide-react';
+import { LogOut, Pause, Play, RefreshCw } from 'lucide-react';
 import type { MatchSummary, User, WsConnectionStatus } from '../types';
 
 interface HeaderProps {
@@ -41,90 +32,90 @@ export function Header({
   isSimPending,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#080c13]/90 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        {/* Brand + Match Selector */}
-        <div className="flex items-center gap-3 sm:gap-4">
+    <header className="sticky top-0 z-40 border-b border-neutral-800 bg-black/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        {/* Minimal Brand Wordmark */}
+        <div className="flex items-center gap-4">
           <Link
             to="/"
-            className="flex items-center gap-2.5 text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+            className="flex items-center gap-2.5 text-white transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 shadow-lg shadow-emerald-500/20">
-              <Radio className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div className="leading-tight">
-              <div className="font-display text-base font-bold tracking-tight sm:text-lg">
-                Krikbuzz <span className="text-emerald-400">Live</span>
-              </div>
-              <div className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">
-                Match Centre
-              </div>
-            </div>
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 items-center justify-center rounded bg-white font-mono text-xs font-bold tracking-tighter text-black"
+            >
+              K
+            </span>
+            <span className="text-sm font-semibold tracking-tight sm:text-[15px]">
+              Krikbuzz <span className="font-normal text-neutral-400">Live</span>
+            </span>
           </Link>
 
           {matches.length > 1 && (
-            <label className="sr-only" htmlFor="match-selector">
-              Select match
-            </label>
-          )}
-          {matches.length > 1 && (
-            <select
-              id="match-selector"
-              value={activeMatchId}
-              onChange={(e) => onSelectMatch(e.target.value)}
-              className="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 focus:border-emerald-400 focus:outline-none"
-            >
-              {matches.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.title}
-                </option>
-              ))}
-            </select>
+            <>
+              <label className="sr-only" htmlFor="match-selector">
+                Select match
+              </label>
+              <select
+                id="match-selector"
+                value={activeMatchId}
+                onChange={(e) => onSelectMatch(e.target.value)}
+                className="rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-1 text-xs font-medium text-neutral-200 focus:border-white focus:outline-none"
+              >
+                {matches.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.title}
+                  </option>
+                ))}
+              </select>
+            </>
           )}
         </div>
 
         {/* Status & Controls */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           {/* WebSocket Connection Indicator */}
           <div
             role="status"
             aria-live="polite"
-            className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
+            className={`flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
               connectionStatus === 'connected'
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                ? 'border-neutral-700 bg-neutral-950 text-white'
                 : connectionStatus === 'reconnecting'
-                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-                  : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                  ? 'border-neutral-600 bg-neutral-950 text-neutral-200'
+                  : 'border-neutral-500 border-dashed bg-black text-neutral-300'
             }`}
           >
             {connectionStatus === 'connected' ? (
               <>
-                <span className="relative flex h-2 w-2 text-emerald-400 live-pulse">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="relative flex h-1.5 w-1.5 text-white live-pulse">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
                 </span>
-                <Wifi className="h-3.5 w-3.5 hidden sm:inline" aria-hidden="true" />
                 <span>Connected</span>
                 {lastSeq > 0 && (
-                  <span className="hidden rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-mono tabular-nums text-emerald-200 md:inline">
+                  <span className="hidden border-l border-neutral-800 pl-2 font-mono text-[10px] tabular-nums text-neutral-400 md:inline">
                     #{lastSeq}
                   </span>
                 )}
               </>
             ) : connectionStatus === 'reconnecting' ? (
               <>
-                <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <RefreshCw className="h-3 w-3 animate-spin text-white" aria-hidden="true" />
                 <span>
                   Reconnecting{reconnectAttempt > 1 ? ` (${reconnectAttempt})` : ''}
                 </span>
               </>
             ) : (
               <>
-                <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full border border-neutral-300 bg-transparent"
+                />
                 <span>Disconnected</span>
                 <button
                   type="button"
                   onClick={onManualReconnect}
-                  className="ml-1 rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-100 hover:bg-rose-500/30"
+                  className="ml-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-black transition hover:bg-neutral-200"
                 >
                   Retry
                 </button>
@@ -138,17 +129,17 @@ export function Header({
               type="button"
               disabled={isSimPending}
               onClick={() => onToggleSimulation(matchStatus === 'live' ? 'pause' : 'start')}
-              className="flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-md border border-neutral-700 bg-neutral-950 px-2.5 py-1 text-xs font-medium text-white transition hover:border-white disabled:opacity-50"
             >
               {matchStatus === 'live' ? (
                 <>
-                  <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Pause Sim</span>
+                  <Pause className="h-3 w-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">Pause</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Start Sim</span>
+                  <Play className="h-3 w-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">Resume</span>
                 </>
               )}
             </button>
@@ -156,24 +147,23 @@ export function Header({
 
           {/* Auth Actions */}
           {user ? (
-            <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1">
+            <div className="flex items-center gap-2 rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-1">
               <div className="flex items-center gap-1.5 text-xs">
-                {user.role === 'admin' && (
-                  <ShieldCheck className="h-3.5 w-3.5 text-cyan-400" aria-label="Admin" />
-                )}
-                <span className="max-w-[110px] truncate font-medium text-slate-200">
+                <span className="max-w-[110px] truncate font-medium text-white">
                   {user.name}
                 </span>
-                <span className="hidden rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-slate-400 sm:inline">
-                  {user.role}
-                </span>
+                {user.role === 'admin' && (
+                  <span className="rounded border border-neutral-700 px-1 py-0.5 font-mono text-[9px] uppercase tracking-wider text-neutral-300">
+                    admin
+                  </span>
+                )}
               </div>
               <button
                 type="button"
                 onClick={onLogout}
                 title="Sign out"
                 aria-label="Sign out"
-                className="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                className="rounded p-0.5 text-neutral-500 transition hover:text-white"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -182,13 +172,13 @@ export function Header({
             <div className="flex items-center gap-1.5">
               <Link
                 to="/login"
-                className="rounded-lg border border-slate-700/80 bg-slate-900/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white"
+                className="rounded-md border border-neutral-800 bg-black px-3 py-1 text-xs font-medium text-neutral-200 transition hover:border-neutral-500 hover:text-white"
               >
                 Log in
               </Link>
               <Link
                 to="/signup"
-                className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+                className="rounded-md bg-white px-3 py-1 text-xs font-semibold text-black transition hover:bg-neutral-200"
               >
                 Sign up
               </Link>

@@ -1,4 +1,3 @@
-import { Activity, Target, Zap } from 'lucide-react';
 import type { BallRecord, BatterStats, BowlerStats, MatchStateSnapshot } from '../types';
 
 interface ScoreboardHeroProps {
@@ -15,24 +14,24 @@ interface ScoreboardHeroProps {
 
 export function ballBadgeClasses(ball: Pick<BallRecord, 'is_wicket' | 'runs' | 'extra_type'>): string {
   if (ball.is_wicket) {
-    return 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-rose-500/10';
+    return 'bg-white text-black border-white ring-1 ring-white ring-offset-2 ring-offset-[#0a0a0a] font-bold';
   }
   if (ball.runs === 6) {
-    return 'bg-violet-500/20 text-violet-200 border-violet-500/50 shadow-violet-500/10';
+    return 'bg-white text-black border-white font-bold';
   }
   if (ball.runs === 4) {
-    return 'bg-amber-500/20 text-amber-200 border-amber-500/50 shadow-amber-500/10';
+    return 'bg-neutral-900 text-white border-white/80 font-bold';
   }
   if (ball.extra_type === 'wide' || ball.extra_type === 'noball') {
-    return 'bg-sky-500/20 text-sky-200 border-sky-500/40';
+    return 'bg-black text-neutral-300 border-dashed border-neutral-500';
   }
   if (ball.extra_type === 'bye' || ball.extra_type === 'legbye') {
-    return 'bg-cyan-500/15 text-cyan-200 border-cyan-500/35';
+    return 'bg-black text-neutral-300 border-dashed border-neutral-600';
   }
   if (ball.runs === 0) {
-    return 'bg-slate-800/90 text-slate-400 border-slate-700/80';
+    return 'bg-black text-neutral-500 border-neutral-800';
   }
-  return 'bg-emerald-500/15 text-emerald-200 border-emerald-500/35';
+  return 'bg-neutral-900 text-neutral-100 border-neutral-700';
 }
 
 export function ScoreboardHero({
@@ -60,134 +59,125 @@ export function ScoreboardHero({
   return (
     <section
       aria-label="Live cricket scoreboard"
-      className="relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-br from-[#0f1726] via-[#101b2e] to-[#0c1420] shadow-2xl shadow-black/40"
+      className="rounded-lg border border-neutral-800 bg-[#0a0a0a]"
     >
-      {/* Top accent strip */}
-      <div className="h-1 w-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-500" />
-
-      <div className="p-4 sm:p-6">
+      <div className="p-5 sm:p-6">
         {/* Meta Row */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
-                status === 'live'
-                  ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
-                  : 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30'
-              }`}
-            >
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-400">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  status === 'live' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+                  status === 'live' ? 'bg-white animate-pulse' : 'border border-neutral-400 bg-transparent'
                 }`}
               />
               {status === 'live' ? 'LIVE' : status.toUpperCase()}
             </span>
-            <span className="rounded-md bg-slate-800/90 px-2 py-0.5 font-medium text-slate-300">
+            <span className="text-neutral-700">/</span>
+            <span>
               {format} · {oversPerInnings} ov
             </span>
-            <span className="rounded-md bg-slate-800/70 px-2 py-0.5 text-slate-400 tabular-nums">
+            <span className="text-neutral-700">/</span>
+            <span className="tabular-nums">
               Innings {state.innings} · Cycle #{state.cycle}
             </span>
           </div>
-          <span className="text-slate-400">{venue}</span>
+          <span className="text-neutral-500">{venue}</span>
         </div>
 
-        {/* Main Score Row */}
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+        {/* Main Score + Active Players */}
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
-              {title}
-            </p>
-            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <p className="text-xs text-neutral-500">{title}</p>
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
                 {state.batting_team}
               </h1>
-              <span className="text-sm font-medium text-slate-400">
-                vs <span className="text-slate-200">{state.bowling_team}</span>
+              <span className="text-sm text-neutral-500">
+                vs <span className="text-neutral-300">{state.bowling_team}</span>
               </span>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2" aria-live="polite">
-              <span className="font-display text-5xl font-bold tracking-tight text-white tabular-nums sm:text-6xl">
+            <div className="mt-2.5 flex flex-wrap items-baseline gap-x-4 gap-y-1" aria-live="polite">
+              <span className="font-mono text-5xl font-bold tracking-tight text-white tabular-nums sm:text-6xl">
                 {state.total_runs}/{state.wickets}
               </span>
-              <span className="text-xl font-semibold text-emerald-300 tabular-nums sm:text-2xl">
-                ({state.overs} ov)
+              <span className="font-mono text-lg font-medium text-neutral-400 tabular-nums sm:text-xl">
+                {state.overs} ov
               </span>
             </div>
 
-            {/* Key Rates Strip */}
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
-              <div className="flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-2.5 py-1">
-                <Activity className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-                <span className="text-slate-400">CRR</span>
-                <span className="font-bold text-white tabular-nums">
+            {/* Key Metrics Row */}
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutral-900 pt-3.5 text-xs tabular-nums">
+              <div>
+                <span className="text-neutral-500">CRR </span>
+                <span className="font-mono font-semibold text-white">
                   {state.run_rate.toFixed(2)}
                 </span>
               </div>
 
               {state.required_run_rate !== null && state.target_runs !== null && (
-                <div className="flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1">
-                  <Target className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
-                  <span className="text-cyan-200">Target</span>
-                  <span className="font-bold text-white tabular-nums">{state.target_runs}</span>
-                  <span className="text-cyan-300/80">· RRR</span>
-                  <span className="font-bold text-cyan-100 tabular-nums">
-                    {state.required_run_rate.toFixed(2)}
-                  </span>
-                </div>
+                <>
+                  <div>
+                    <span className="text-neutral-500">Target </span>
+                    <span className="font-mono font-semibold text-white">{state.target_runs}</span>
+                  </div>
+                  <div>
+                    <span className="text-neutral-500">RRR </span>
+                    <span className="font-mono font-semibold text-white">
+                      {state.required_run_rate.toFixed(2)}
+                    </span>
+                  </div>
+                </>
               )}
 
-              <div className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/50 px-2.5 py-1 text-slate-300 tabular-nums">
-                <span className="text-slate-400">Extras</span>
-                <span className="font-semibold text-white">{state.extras_total}</span>
-                <span className="text-[11px] text-slate-500">
+              <div>
+                <span className="text-neutral-500">Extras </span>
+                <span className="font-mono font-medium text-neutral-200">{state.extras_total}</span>
+                <span className="ml-1 text-[11px] text-neutral-600">
                   (wd {state.wides}, nb {state.no_balls}, b {state.byes}, lb {state.leg_byes})
                 </span>
               </div>
             </div>
 
             {runsNeeded !== null && (
-              <p className="mt-2.5 text-xs font-medium text-cyan-300 tabular-nums">
+              <p className="mt-2 font-mono text-[11px] text-neutral-300 tabular-nums">
                 Need {runsNeeded} run{runsNeeded === 1 ? '' : 's'} from {ballsRemaining} ball
                 {ballsRemaining === 1 ? '' : 's'}
               </p>
             )}
             {state.last_result_text && (
-              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-amber-300">
-                <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Previous: {state.last_result_text}</span>
+              <p className="mt-2 text-[11px] text-neutral-400">
+                Prev: <span className="text-neutral-200">{state.last_result_text}</span>
               </p>
             )}
           </div>
 
-          {/* Active Batters & Bowler Cards */}
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-            {/* Batters */}
-            <div className="rounded-xl border border-slate-800/90 bg-slate-950/60 p-3">
-              <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          {/* Active Crease Info */}
+          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+            <div className="rounded-md border border-neutral-800/90 bg-black p-3">
+              <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                 <span>Batting</span>
                 <span>R (B) · 4s/6s · SR</span>
               </div>
-              <div className="space-y-1.5 text-xs sm:text-sm">
+              <div className="space-y-1.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate font-semibold text-white">
                     {state.striker}
-                    <span className="ml-1 text-emerald-400" aria-label="On strike">
+                    <span className="ml-0.5 text-neutral-400" aria-label="On strike">
                       *
                     </span>
                   </span>
-                  <span className="shrink-0 font-mono text-xs tabular-nums text-slate-200">
+                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-neutral-300">
                     <strong className="text-white">{strikerStats?.runs ?? 0}</strong> (
                     {strikerStats?.balls ?? 0}) · {strikerStats?.fours ?? 0}/
                     {strikerStats?.sixes ?? 0} · {(strikerStats?.strikeRate ?? 0).toFixed(1)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 text-slate-300">
+                <div className="flex items-center justify-between gap-2 text-neutral-400">
                   <span className="truncate">{state.non_striker}</span>
-                  <span className="shrink-0 font-mono text-xs tabular-nums text-slate-400">
-                    <strong className="text-slate-200">{nonStrikerStats?.runs ?? 0}</strong> (
+                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-neutral-500">
+                    <strong className="text-neutral-300">{nonStrikerStats?.runs ?? 0}</strong> (
                     {nonStrikerStats?.balls ?? 0}) · {nonStrikerStats?.fours ?? 0}/
                     {nonStrikerStats?.sixes ?? 0} · {(nonStrikerStats?.strikeRate ?? 0).toFixed(1)}
                   </span>
@@ -195,15 +185,14 @@ export function ScoreboardHero({
               </div>
             </div>
 
-            {/* Current Bowler */}
-            <div className="rounded-xl border border-slate-800/90 bg-slate-950/60 p-3">
-              <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-md border border-neutral-800/90 bg-black p-3">
+              <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                 <span>Bowling</span>
                 <span>W-R (O) · ECON</span>
               </div>
-              <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                <span className="truncate font-semibold text-cyan-200">{state.bowler}</span>
-                <span className="shrink-0 font-mono text-xs tabular-nums text-slate-200">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="truncate font-semibold text-white">{state.bowler}</span>
+                <span className="shrink-0 font-mono text-[11px] tabular-nums text-neutral-300">
                   <strong className="text-white">
                     {bowlerStats?.wickets ?? 0}-{bowlerStats?.runs ?? 0}
                   </strong>{' '}
@@ -215,27 +204,25 @@ export function ScoreboardHero({
         </div>
 
         {/* Recent Deliveries Strip */}
-        <div className="mt-5 border-t border-slate-800/80 pt-3.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Recent Balls
-            </span>
-            {lastTwelve.length === 0 ? (
-              <span className="text-xs text-slate-500">Waiting for first delivery...</span>
-            ) : (
-              lastTwelve.map((ball) => (
-                <span
-                  key={ball.seq}
-                  title={`Over ${ball.over - 1}.${ball.ball}: ${ball.batter} vs ${ball.bowler} (${ball.badge})`}
-                  className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-2 font-mono text-xs font-bold tabular-nums shadow-sm ${ballBadgeClasses(
-                    ball
-                  )}`}
-                >
-                  {ball.badge}
-                </span>
-              ))
-            )}
-          </div>
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-neutral-800/90 pt-4">
+          <span className="mr-1.5 font-mono text-[10px] uppercase tracking-widest text-neutral-500">
+            Recent
+          </span>
+          {lastTwelve.length === 0 ? (
+            <span className="text-xs text-neutral-600">Waiting for first delivery…</span>
+          ) : (
+            lastTwelve.map((ball) => (
+              <span
+                key={ball.seq}
+                title={`Over ${ball.over - 1}.${ball.ball}: ${ball.batter} vs ${ball.bowler} (${ball.badge})`}
+                className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full border px-2 font-mono text-[11px] tabular-nums ${ballBadgeClasses(
+                  ball
+                )}`}
+              >
+                {ball.badge}
+              </span>
+            ))
+          )}
         </div>
       </div>
     </section>
